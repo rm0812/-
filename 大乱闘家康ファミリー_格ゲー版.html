@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大乱闘家康ファミリー</title>
+<style>
+body{background:#111;color:#fff;font-family:monospace;text-align:center}
+#arena{position:relative;width:95vw;max-width:900px;height:320px;margin:auto;border:3px solid #888;background:#222;overflow:hidden}
+.fighter{position:absolute;bottom:20px;width:64px;height:96px;font-size:10px;line-height:10px;white-space:pre}
+#ieyasu{left:100px}
+#sugita{left:700px}
+button{padding:12px;margin:4px;font-size:18px}
+.bar{height:20px;background:#444;margin:4px auto;width:90%}
+.fill{height:100%;background:lime}
+#log{height:80px;overflow:auto}
+</style>
+</head>
+<body>
+<h1>🎮 大乱闘家康ファミリー</h1>
+
+<div>家康HP</div>
+<div class="bar"><div id="hp1" class="fill"></div></div>
+
+<div>杉田HP</div>
+<div class="bar"><div id="hp2" class="fill"></div></div>
+
+<div>ゲージ <span id="g">0</span>/3</div>
+
+<div id="arena">
+<div id="ieyasu" class="fighter">
+ ▄██▄
+(ಠ_ಠ)
+ /██\
+ /  \
+</div>
+
+<div id="sugita" class="fighter">
+┌◉─◉┐
+(███)
+╰┬┬╯
+ /  \
+</div>
+</div>
+
+<div>
+<button onclick="move(-25)">⬅</button>
+<button onclick="move(25)">➡</button>
+<button onclick="attack()">👊</button>
+<button onclick="guard()">🛡</button>
+<button onclick="special()">☢</button>
+</div>
+
+<div id="log"></div>
+
+<script>
+let p=100,e=100,g=0;
+let x=100,ex=700;
+let guarding=false;
+
+function log(t){
+document.getElementById("log").innerHTML=t+"<br>"+document.getElementById("log").innerHTML;
+}
+function draw(){
+ieyasu.style.left=x+"px";
+sugita.style.left=ex+"px";
+hp1.style.width=p+"%";
+hp2.style.width=e+"%";
+document.getElementById("g").innerText=g;
+if(p<=0){alert("杉田の勝利🍜");location.reload();}
+if(e<=0){alert("家康の勝利☢");location.reload();}
+}
+function dist(){return Math.abs(x-ex);}
+
+function move(v){
+x=Math.max(0,Math.min(820,x+v));
+enemy();
+draw();
+}
+
+function attack(){
+if(dist()<90){
+e-=10;
+g=Math.min(3,g+1);
+log("家康の平手打ち！");
+}else log("距離が遠い！");
+enemy();
+draw();
+}
+
+function guard(){
+guarding=true;
+log("家康はガード！");
+enemy();
+draw();
+}
+
+function special(){
+if(g<3){log("ゲージ不足");return;}
+g=0;
+if(dist()<180){
+e-=35;
+log("☢ 核ミサイル発射！ 国際社会が激怒した！");
+}else{
+log("核ミサイルが明後日の方向へ...");
+}
+enemy();
+draw();
+}
+
+function enemy(){
+if(e<=0)return;
+
+if(ex>x) ex-=20;
+else ex+=20;
+
+if(dist()<90){
+if(Math.random()<0.25){
+let d=guarding?15:30;
+p-=d;
+log("🍜 杉田のラーメン二郎どんぶりかけ！『ニンニク入れますか？』");
+}else{
+let d=guarding?5:10;
+p-=d;
+log("杉田の腹タックル！");
+}
+}
+guarding=false;
+}
+draw();
+</script>
+</body>
+</html>
